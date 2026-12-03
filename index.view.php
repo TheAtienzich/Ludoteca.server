@@ -3,6 +3,7 @@
  * @var Juego[] $juegos
  * @var array $categorias
  * @var string[] $errores
+ *
  */
 ?>
 <!DOCTYPE html>
@@ -22,12 +23,13 @@
         <th>Categoría</th>
         <th>Descripción</th>
         <th>Fecha publicación</th>
+        <th>Acciones</th>
     </tr>
     </thead>
     <tbody>
     <?php if ($juegos === []): ?>
         <tr>
-            <td colspan="4">Todavía no hay juegos registrados en la base de datos.</td>
+            <td colspan="5">Todavía no hay juegos registrados en la base de datos.</td>
         </tr>
     <?php else: ?>
         <?php foreach ($juegos as $juego): ?>
@@ -36,6 +38,16 @@
                 <td><?= htmlspecialchars($juego->getCategoriaNombre() ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                 <td><?= htmlspecialchars($juego->getDescripcion(), ENT_QUOTES, 'UTF-8') ?></td>
                 <td><?= htmlspecialchars($juego->getFechaPublicacion() ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+                <?php if (isset($_SESSION['usuario'])): ?>
+                    <td>
+                        <?php if ($_SESSION['usuario']['role'] === 'ROLE_ADMIN' || $_SESSION['usuario']['id'] === $juego->getUsuarioId()): ?>
+                            <form action="borrar_juego.php" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar este juego?');">
+                                <input type="hidden" name="id" value="<?= $juego->getId() ?>">
+                                <button type="submit">Eliminar</button>
+                            </form>
+                        <?php endif; ?>
+                    </td>
+                <?php endif; ?>
             </tr>
         <?php endforeach; ?>
     <?php endif; ?>
