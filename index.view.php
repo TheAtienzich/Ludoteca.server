@@ -15,7 +15,7 @@
 <body>
 <h1>Catálogo de la Ludoteca</h1>
 
-<table border="1" cellpadding="6">
+<table>
     <thead>
     <tr>
         <th>Título</th>
