@@ -49,4 +49,9 @@ class Juego
     {
         return $this->fechaPublicacion;
     }
+
+    public function getImagen(): ?string
+    {
+        return $this->imagen;
+    }
 }

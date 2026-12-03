@@ -24,6 +24,7 @@
         <th>Descripción</th>
         <th>Fecha publicación</th>
         <th>Acciones</th>
+        <th>Caratula</th>
     </tr>
     </thead>
     <tbody>
@@ -39,15 +40,23 @@
                 <td><?= htmlspecialchars($juego->getDescripcion(), ENT_QUOTES, 'UTF-8') ?></td>
                 <td><?= htmlspecialchars($juego->getFechaPublicacion() ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                 <?php if (isset($_SESSION['usuario'])): ?>
-                    <td>
-                        <?php if ($_SESSION['usuario']['role'] === 'ROLE_ADMIN' || $_SESSION['usuario']['id'] === $juego->getUsuarioId()): ?>
-                            <form action="borrar_juego.php" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar este juego?');">
-                                <input type="hidden" name="id" value="<?= $juego->getId() ?>">
-                                <button type="submit">Eliminar</button>
-                            </form>
-                        <?php endif; ?>
-                    </td>
+                <td>
+                <?php if ($_SESSION['usuario']['role'] === 'ROLE_ADMIN' || $_SESSION['usuario']['id'] === $juego->getUsuarioId()): ?>
+                    <form action="borrar_juego.php" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar este juego?');">
+                        <input type="hidden" name="id" value="<?= $juego->getId() ?>">
+                        <button type="submit">Eliminar</button>
+                        <a href="editar_juego.php?id=<?= $juego->getId() ?>">Editar</a>
+                    </form>
                 <?php endif; ?>
+                </td>
+                <?php endif; ?>
+                <td>
+                <?php if ($juego->getImagen()): ?>
+                    <img src="<?= htmlspecialchars($juego->getImagen(), ENT_QUOTES, 'UTF-8') ?>" alt="Carátula" width="60">
+                <?php else: ?>
+                    Sin imagen
+                <?php endif; ?>
+                </td>
             </tr>
         <?php endforeach; ?>
     <?php endif; ?>
@@ -64,27 +73,27 @@
     </ul>
 <?php endif; ?>
 <?php if (isset($_SESSION['usuario'])): ?>
-<form action="" method="post">
-    <p>
-        <label for="titulo">Título:</label><br>
-        <input type="text" id="titulo" name="titulo" required>
-    </p>
-    <p>
-        <label for="categoria_id">Categoría:</label><br>
-        <select id="categoria_id" name="categoria_id" required>
-            <option value="">-- Selecciona una categoría --</option>
-            <?php foreach ($categorias as $cat): ?>
-                <option value="<?= (int) $cat['id'] ?>">
-                    <?= htmlspecialchars($cat['nombre'], ENT_QUOTES, 'UTF-8') ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-    </p>
-    <p>
-        <label for="descripcion">Descripción:</label><br>
-        <textarea id="descripcion" name="descripcion" rows="3" cols="40" required></textarea>
-    </p>
-    <button type="submit">Guardar juego</button>
+<form action="" method="post" enctype="multipart/form-data">
+    <label for="titulo">Título:</label><br>
+    <input type="text" id="titulo" name="titulo" required><br><br>
+
+    <label for="categoria_id">Categoría:</label><br>
+    <select id="categoria_id" name="categoria_id" required>
+        <option value="">-- Selecciona una categoría --</option>
+        <?php foreach ($categorias as $cat): ?>
+            <option value="<?= (int) $cat['id'] ?>">
+                <?= htmlspecialchars($cat['nombre'], ENT_QUOTES, 'UTF-8') ?>
+            </option>
+        <?php endforeach; ?>
+    </select><br><br>
+
+    <label for="descripcion">Descripción:</label><br>
+    <textarea id="descripcion" name="descripcion" rows="3" cols="40" required></textarea><br><br>
+
+    <label for="imagen">Carátula (opcional, JPG/PNG/WEBP):</label><br>
+    <input type="file" id="imagen" name="imagen" accept="image/jpeg,image/png,image/webp"><br><br>
+
+    <button type="submit">Guardar juego</button><br><br>
 </form>
 <?php endif; ?>
 <nav>

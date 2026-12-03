@@ -31,13 +31,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errores[] = 'Debes seleccionar una categoría válida.';
     }
 
+    $rutaImagen = null;
+    if (isset($_FILES['imagen']) && $_FILES['imagen']['error'] === UPLOAD_ERR_OK) {
+        $tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
+        $tipoArchivo = mime_content_type($_FILES['imagen']['tmp_name']);
+
+        if (!in_array($tipoArchivo, $tiposPermitidos, true)) {
+            $errores[] = 'La imagen debe ser JPG, PNG o WEBP.';
+        } else {
+            $extension = pathinfo($_FILES['imagen']['name'], PATHINFO_EXTENSION);
+            $nombreUnico = uniqid('juego_', true) . '.' . $extension;
+            $destino = 'uploads/' . $nombreUnico;
+
+            if (move_uploaded_file($_FILES['imagen']['tmp_name'], $destino)) {
+                $rutaImagen = $destino;
+            } else {
+                $errores[] = 'Error al guardar la imagen en el servidor.';
+            }
+        }
+    }
+
     if ($errores === []) {
-        $sqlInsert = 'INSERT INTO juego (titulo, descripcion, categoria_id, usuario_id) 
-                      VALUES (:titulo, :descripcion, :categoria_id, :usuario_id)';
-        $insert = $pdo->prepare($sqlInsert);
-        $insert->execute([
+        $sqlInsert = 'INSERT INTO juego (titulo, descripcion, imagen, categoria_id, usuario_id) 
+                      VALUES (:titulo, :descripcion, :imagen, :categoria_id, :usuario_id)';
+        $stmtInsert = $pdo->prepare($sqlInsert);
+        $stmtInsert->execute([
             ':titulo' => $titulo,
             ':descripcion' => $descripcion,
+            ':imagen' => $rutaImagen,
             ':categoria_id' => $categoriaId,
             ':usuario_id' => $usuarioId,
         ]);
