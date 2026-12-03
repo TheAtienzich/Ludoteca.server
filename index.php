@@ -1,29 +1,65 @@
 <?php
-    declare(strict_types=1);
-    require 'Juego.php';
-    $juegos = [
-            new Juego('Super Mario Galaxy 2','Plataformas',2010)
-    ];
-    $errores = [];
+declare(strict_types=1);
 
-    if($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $titulo = trim($_POST['titulo'] ?? '');
-        $categoria = trim($_POST['categoria'] ?? '');
-        $anio = (int) ($_POST['anio'] ?? 0);
+require 'conexion.php';
+require 'Juego.php';
 
-        if($titulo === '' ?? '') {
-            $errores[] = 'El titulo es obligatorio';
-        }
-        if($categoria === '' ?? '') {
-            $errores[] = 'No puedes dejar la categoria vacia';
-        }
-        if($anio < 1950 || $anio > 2026){
-            $errores[] = 'Introduce un año de lanzamiento valido';
-        }
+$pdo = getConexion();
+$errores = [];
 
-        if($errores === []){
-            $juegos[] = new Juego($titulo, $categoria, $anio);
-        }
+$stmtCategorias = $pdo->query('SELECT id, nombre FROM categoria ORDER BY nombre');
+$categorias = $stmtCategorias->fetchAll();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $titulo = trim($_POST['titulo'] ?? '');
+    $descripcion = trim($_POST['descripcion'] ?? '');
+    $categoriaId = (int) ($_POST['categoria_id'] ?? 0);
+    $usuarioId = 1;
+
+    if ($titulo === '') {
+        $errores[] = 'El título es obligatorio.';
+    }
+    if ($descripcion === '') {
+        $errores[] = 'La descripción es obligatoria.';
+    }
+    if ($categoriaId <= 0) {
+        $errores[] = 'Debes seleccionar una categoría válida.';
     }
 
-    require 'index.view.php';
+    if ($errores === []) {
+        $sqlInsert = 'INSERT INTO juego (titulo, descripcion, categoria_id, usuario_id) 
+                      VALUES (:titulo, :descripcion, :categoria_id, :usuario_id)';
+        $insert = $pdo->prepare($sqlInsert);
+        $insert->execute([
+            ':titulo' => $titulo,
+            ':descripcion' => $descripcion,
+            ':categoria_id' => $categoriaId,
+            ':usuario_id' => $usuarioId,
+        ]);
+
+        header('Location: index.php');
+        exit;
+    }
+}
+
+$sqlJuegos = 'SELECT j.*, c.nombre AS categoria_nombre
+              FROM juego j
+              INNER JOIN categoria c ON j.categoria_id = c.id
+              ORDER BY j.fecha_publicacion DESC';
+$stmtJuegos = $pdo->query($sqlJuegos);
+
+$juegos = [];
+foreach ($stmtJuegos->fetchAll() as $fila) {
+    $juegos[] = new Juego(
+        titulo: $fila['titulo'],
+        descripcion: $fila['descripcion'],
+        categoriaId: (int) $fila['categoria_id'],
+        usuarioId: (int) $fila['usuario_id'],
+        categoriaNombre: $fila['categoria_nombre'],
+        fechaPublicacion: $fila['fecha_publicacion'],
+        imagen: $fila['imagen'],
+        id: (int) $fila['id']
+    );
+}
+
+require 'index.view.php';

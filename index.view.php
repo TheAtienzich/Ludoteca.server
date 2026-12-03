@@ -1,57 +1,78 @@
 <?php
 /**
  * @var Juego[] $juegos
+ * @var array $categorias
  * @var string[] $errores
  */
 ?>
-
 <!DOCTYPE html>
 <html lang="es">
-    <head>
-        <title>INDEX</title>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-    </head>
-    <body>
-        <table border = 1>
-            <thead>
-            <tr>
-                <th colspan="3">JUEGOS</th>
-            </tr>
-            <tr>
-                <th>Titulo</th>
-                <th>Categoria</th>
-                <th>Año</th>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach($juegos as $juego) : ?>
-                <tr>
-                    <td><strong><?= $juego->getTitulo()?></strong></td>
-                    <td><?= $juego->getCategoria()?></td>
-                    <td><?= $juego->getAnio()?></td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-        <br>
-        <?php if ($errores !== []): ?>
-            <ul>
-                <?php foreach ($errores as $error): ?>
-                    <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
-                <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-        <br>
-        <form action="" method="POST">
-            <label for="titulo">Titulo:</label>
-            <input type="text" id="titulo" name="titulo"><br>
-            <label for="categoria">Categoria:</label>
-            <input type="text" id="categoria" name="categoria"><br>
-            <label for="anio">Año:</label>
-            <input type="number" id="anio" name="anio"><br>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ludoteca</title>
+</head>
+<body>
+<h1>Catálogo de la Ludoteca</h1>
 
-            <button type="submit">Añadir Juego</button>
-        </form>
-    </body>
+<table border="1" cellpadding="6">
+    <thead>
+    <tr>
+        <th>Título</th>
+        <th>Categoría</th>
+        <th>Descripción</th>
+        <th>Fecha publicación</th>
+    </tr>
+    </thead>
+    <tbody>
+    <?php if ($juegos === []): ?>
+        <tr>
+            <td colspan="4">Todavía no hay juegos registrados en la base de datos.</td>
+        </tr>
+    <?php else: ?>
+        <?php foreach ($juegos as $juego): ?>
+            <tr>
+                <td><strong><?= htmlspecialchars($juego->getTitulo(), ENT_QUOTES, 'UTF-8') ?></strong></td>
+                <td><?= htmlspecialchars($juego->getCategoriaNombre() ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+                <td><?= htmlspecialchars($juego->getDescripcion(), ENT_QUOTES, 'UTF-8') ?></td>
+                <td><?= htmlspecialchars($juego->getFechaPublicacion() ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+            </tr>
+        <?php endforeach; ?>
+    <?php endif; ?>
+    </tbody>
+</table>
+
+<h2>Añadir nuevo juego</h2>
+
+<?php if ($errores !== []): ?>
+    <ul style="color: red;">
+        <?php foreach ($errores as $error): ?>
+            <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
+        <?php endforeach; ?>
+    </ul>
+<?php endif; ?>
+
+<form action="" method="post">
+    <p>
+        <label for="titulo">Título:</label><br>
+        <input type="text" id="titulo" name="titulo" required>
+    </p>
+    <p>
+        <label for="categoria_id">Categoría:</label><br>
+        <select id="categoria_id" name="categoria_id" required>
+            <option value="">-- Selecciona una categoría --</option>
+            <?php foreach ($categorias as $cat): ?>
+                <option value="<?= (int) $cat['id'] ?>">
+                    <?= htmlspecialchars($cat['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </p>
+    <p>
+        <label for="descripcion">Descripción:</label><br>
+        <textarea id="descripcion" name="descripcion" rows="3" cols="40" required></textarea>
+    </p>
+    <button type="submit">Guardar juego</button>
+</form>
+</body>
 </html>
