@@ -51,7 +51,7 @@
         <?php endforeach; ?>
     </ul>
 <?php endif; ?>
-
+<?php if (isset($_SESSION['usuario'])): ?>
 <form action="" method="post">
     <p>
         <label for="titulo">Título:</label><br>
@@ -74,5 +74,16 @@
     </p>
     <button type="submit">Guardar juego</button>
 </form>
+<?php endif; ?>
+<nav>
+    <?php if (isset($_SESSION['usuario'])): ?>
+        Hola, <strong><?= htmlspecialchars($_SESSION['usuario']['nombre'], ENT_QUOTES, 'UTF-8') ?></strong>
+        (<?= htmlspecialchars($_SESSION['usuario']['role'], ENT_QUOTES, 'UTF-8') ?>) |
+        <a href="logout.php">Cerrar sesión</a>
+    <?php else: ?>
+        <a href="login.php">Iniciar sesión</a>
+    <?php endif; ?>
+</nav>
+<hr>
 </body>
 </html>

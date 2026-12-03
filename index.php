@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+session_start();
 
 require 'conexion.php';
 require 'Juego.php';
@@ -14,7 +15,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $titulo = trim($_POST['titulo'] ?? '');
     $descripcion = trim($_POST['descripcion'] ?? '');
     $categoriaId = (int) ($_POST['categoria_id'] ?? 0);
-    $usuarioId = 1;
+    if (!isset($_SESSION['usuario'])) {
+        header('Location: login.php');
+        exit;
+    }
+    $usuarioId = $_SESSION['usuario']['id'];
 
     if ($titulo === '') {
         $errores[] = 'El título es obligatorio.';
