@@ -14,15 +14,13 @@ $juegoId = (int) ($_POST['id'] ?? 0);
 if ($juegoId > 0) {
     $pdo = getConexion();
 
-    if ($_SESSION['usuario']['role'] === 'ROLE_ADMIN') {
-        $stmt = $pdo->prepare('DELETE FROM juego WHERE id = :id');
-        $stmt->execute([':id' => $juegoId]);
-    } else {
-        $stmt = $pdo->prepare('DELETE FROM juego WHERE id = :id AND usuario_id = :usuario_id');
-        $stmt->execute([
-            ':id' => $juegoId,
-            ':usuario_id' => $_SESSION['usuario']['id'],
-        ]);
+    $stmtCheck = $pdo->prepare('SELECT usuario_id FROM juego WHERE id = :id');
+    $stmtCheck->execute([':id' => $juegoId]);
+    $juego = $stmtCheck->fetch();
+
+    if ($juego && ($_SESSION['usuario']['role'] === 'ROLE_ADMIN' || (int) $juego['usuario_id'] === $_SESSION['usuario']['id'])) {
+        $pdo->prepare('DELETE FROM prestamo WHERE juego_id = :id')->execute([':id' => $juegoId]);
+        $pdo->prepare('DELETE FROM juego WHERE id = :id')->execute([':id' => $juegoId]);
     }
 }
 

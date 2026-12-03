@@ -60,7 +60,7 @@ CREATE TABLE `juego` (
   KEY `fk_juego_usuario` (`usuario_id`),
   CONSTRAINT `fk_juego_categoria` FOREIGN KEY (`categoria_id`) REFERENCES `categoria` (`id`),
   CONSTRAINT `fk_juego_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuario` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -69,7 +69,7 @@ CREATE TABLE `juego` (
 
 LOCK TABLES `juego` WRITE;
 /*!40000 ALTER TABLE `juego` DISABLE KEYS */;
-INSERT INTO `juego` VALUES (1,'Super Mario','Mario saltar 67','2026-12-03 20:59:19',NULL,1,1),(4,'Zelda','Corre que vienen','2026-12-03 21:25:42',NULL,1,2);
+INSERT INTO `juego` VALUES (1,'Super Mario','Mario saltar 67','2026-12-03 20:59:19',NULL,1,1),(4,'Zelda','Corre que vienen','2026-12-03 21:25:42',NULL,1,2),(5,'Super Mario Galaxy 2','Mario galaxy pero el 2 (editado)','2026-12-03 22:22:23','uploads/juego_6b11dd8f365c84.99837605.png',1,1);
 /*!40000 ALTER TABLE `juego` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -90,7 +90,7 @@ CREATE TABLE `prestamo` (
   KEY `fk_prestamo_juego` (`juego_id`),
   CONSTRAINT `fk_prestamo_juego` FOREIGN KEY (`juego_id`) REFERENCES `juego` (`id`),
   CONSTRAINT `fk_prestamo_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuario` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -99,6 +99,7 @@ CREATE TABLE `prestamo` (
 
 LOCK TABLES `prestamo` WRITE;
 /*!40000 ALTER TABLE `prestamo` DISABLE KEYS */;
+INSERT INTO `prestamo` VALUES (2,3,1,'2026-12-03 22:39:20');
 /*!40000 ALTER TABLE `prestamo` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -119,7 +120,7 @@ CREATE TABLE `usuario` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `nombre` (`nombre`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -128,7 +129,7 @@ CREATE TABLE `usuario` (
 
 LOCK TABLES `usuario` WRITE;
 /*!40000 ALTER TABLE `usuario` DISABLE KEYS */;
-INSERT INTO `usuario` VALUES (1,'admin','admin@ludoteca.local','$2y$10$TDL90YA1YX9i/aLJFatGXObihB7lD3ZwEFz9ECcHQ5zEAemlZVf4u','ROLE_ADMIN',NULL),(2,'jugador1','jugador1@ludoteca.local','$2y$10$TDL90YA1YX9i/aLJFatGXObihB7lD3ZwEFz9ECcHQ5zEAemlZVf4u','ROLE_USER',NULL);
+INSERT INTO `usuario` VALUES (1,'admin','admin@ludoteca.local','$2y$10$TDL90YA1YX9i/aLJFatGXObihB7lD3ZwEFz9ECcHQ5zEAemlZVf4u','ROLE_ADMIN',NULL),(2,'jugador1','jugador1@ludoteca.local','$2y$10$TDL90YA1YX9i/aLJFatGXObihB7lD3ZwEFz9ECcHQ5zEAemlZVf4u','ROLE_USER',NULL),(3,'jugador2','jugador2@ludoteca.local','$2y$10$vFQw/tdcX/FP/QgXbdAJyuGnHjzMftqfqa8YrK5RAR7m3xZ609Ik2','ROLE_USER',NULL);
 /*!40000 ALTER TABLE `usuario` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -141,4 +142,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-03 22:00:45
+-- Dump completed on 2026-12-03 22:40:42

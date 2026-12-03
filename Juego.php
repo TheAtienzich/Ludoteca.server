@@ -11,7 +11,10 @@ class Juego
         private ?string $categoriaNombre = null,
         private ?string $fechaPublicacion = null,
         private ?string $imagen = null,
-        private ?int $id = null
+        private ?int $id = null,
+        private ?int $prestamoId = null,
+        private ?int $prestadoAUsuarioId = null,
+        private ?string $prestadoANombre = null
     ) {
     }
 
@@ -53,5 +56,20 @@ class Juego
     public function getImagen(): ?string
     {
         return $this->imagen;
+    }
+
+    public function getPrestamoId(): ?int
+    {
+        return $this->prestamoId;
+    }
+
+    public function getPrestadoAUsuarioId(): ?int
+    {
+        return $this->prestadoAUsuarioId;
+    }
+
+    public function getPrestadoANombre(): ?string
+    {
+        return $this->prestadoANombre;
     }
 }

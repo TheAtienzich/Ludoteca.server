@@ -23,6 +23,7 @@
         <th>Categoría</th>
         <th>Descripción</th>
         <th>Fecha publicación</th>
+        <th>Estado</th>
         <th>Acciones</th>
         <th>Caratula</th>
     </tr>
@@ -40,6 +41,27 @@
                 <td><?= htmlspecialchars($juego->getDescripcion(), ENT_QUOTES, 'UTF-8') ?></td>
                 <td><?= htmlspecialchars($juego->getFechaPublicacion() ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                 <?php if (isset($_SESSION['usuario'])): ?>
+                <td>
+                <?php if ($juego->getPrestamoId() === null): ?>
+                    <span style="color: green;">Disponible</span>
+                    <?php if (isset($_SESSION['usuario'])): ?>
+                        <form action="prestar_juego.php" method="post" style="display:inline;">
+                            <input type="hidden" name="accion" value="prestar">
+                            <input type="hidden" name="juego_id" value="<?= $juego->getId() ?>">
+                            <button type="submit">Pedir prestado</button>
+                        </form>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <span style="color: orange;">Prestado a <strong><?= htmlspecialchars($juego->getPrestadoANombre() ?? '', ENT_QUOTES, 'UTF-8') ?></strong></span>
+                    <?php if (isset($_SESSION['usuario']) && ($_SESSION['usuario']['role'] === 'ROLE_ADMIN' || $_SESSION['usuario']['id'] === $juego->getPrestadoAUsuarioId())): ?>
+                        <form action="prestar_juego.php" method="post" style="display:inline;">
+                            <input type="hidden" name="accion" value="devolver">
+                            <input type="hidden" name="prestamo_id" value="<?= $juego->getPrestamoId() ?>">
+                            <button type="submit">Devolver</button>
+                        </form>
+                    <?php endif; ?>
+                <?php endif; ?>
+                </td>
                 <td>
                 <?php if ($_SESSION['usuario']['role'] === 'ROLE_ADMIN' || $_SESSION['usuario']['id'] === $juego->getUsuarioId()): ?>
                     <form action="borrar_juego.php" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar este juego?');">
@@ -103,6 +125,7 @@
         <a href="logout.php">Cerrar sesión</a>
     <?php else: ?>
         <a href="login.php">Iniciar sesión</a>
+        <a href="registro.php">Registrarse</a>
     <?php endif; ?>
 </nav>
 <hr>

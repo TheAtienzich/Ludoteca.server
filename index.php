@@ -68,9 +68,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$sqlJuegos = 'SELECT j.*, c.nombre AS categoria_nombre
+$sqlJuegos = 'SELECT j.*, c.nombre AS categoria_nombre,
+                     p.id AS prestamo_id, p.usuario_id AS prestado_usuario_id, u.nombre AS prestado_nombre
               FROM juego j
               INNER JOIN categoria c ON j.categoria_id = c.id
+              LEFT JOIN prestamo p ON j.id = p.juego_id
+              LEFT JOIN usuario u ON p.usuario_id = u.id
               ORDER BY j.fecha_publicacion DESC';
 $stmtJuegos = $pdo->query($sqlJuegos);
 
@@ -84,7 +87,10 @@ foreach ($stmtJuegos->fetchAll() as $fila) {
         categoriaNombre: $fila['categoria_nombre'],
         fechaPublicacion: $fila['fecha_publicacion'],
         imagen: $fila['imagen'],
-        id: (int) $fila['id']
+        id: (int) $fila['id'],
+        prestamoId: $fila['prestamo_id'] !== null ? (int) $fila['prestamo_id'] : null,
+        prestadoAUsuarioId: $fila['prestado_usuario_id'] !== null ? (int) $fila['prestado_usuario_id'] : null,
+        prestadoANombre: $fila['prestado_nombre']
     );
 }
 
